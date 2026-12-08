@@ -1,1498 +1,809 @@
 <!DOCTYPE html>
-<html lang="es" class="dark">
+<html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>El Círculo Carmesí — Amigo Secreto</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Cinzel (Gótica/Clásica) & Plus Jakarta Sans -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- Canvas Confetti (para pétalos oscuros/carmesí al revelar) -->
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>El Círculo Carmesí · Pacto de Amigo Secreto</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-void: #09060a;
+      --bg-card: #130c14;
+      --crimson: #8b001e;
+      --crimson-bright: #c9183e;
+      --lilac: #c4a7e7;
+      --gold-muted: #c9a96e;
+    }
 
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        serif: ['Cinzel', 'Georgia', 'serif'],
-                        sans: ['Plus Jakarta Sans', 'sans-serif'],
-                    },
-                    colors: {
-                        obsidian: '#0a0a0c',
-                        charcoal: '#131318',
-                        slateDark: '#1c1c24',
-                        ivory: '#f3efe6',
-                        crimson: {
-                            DEFAULT: '#8b0e1a',
-                            bright: '#b81424',
-                            dark: '#4a060d',
-                            glow: 'rgba(184, 20, 36, 0.35)'
-                        }
-                    },
-                    boxShadow: {
-                        'gothic': '0 10px 40px -10px rgba(0, 0, 0, 0.85), 0 0 20px rgba(139, 14, 26, 0.15)',
-                        'crimson-glow': '0 0 25px rgba(184, 20, 36, 0.45)',
-                    }
-                }
-            }
-        }
-    </script>
+    body {
+      background-color: var(--bg-void);
+      background-image:
+        radial-gradient(circle at 20% 15%, rgba(139, 0, 30, 0.22), transparent 45%),
+        radial-gradient(circle at 80% 85%, rgba(196, 167, 231, 0.10), transparent 45%);
+      color: #ede7f3;
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+    }
 
-    <style>
-        body {
-            background-color: #0a0a0c;
-            color: #f3efe6;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background-image: 
-                radial-gradient(circle at 50% 0%, rgba(139, 14, 26, 0.14) 0%, transparent 55%),
-                radial-gradient(circle at 15% 85%, rgba(74, 6, 13, 0.12) 0%, transparent 45%);
-            min-height: 100vh;
-            overflow-x: hidden;
-        }
+    h1, h2, h3, .font-gothic {
+      font-family: 'Cinzel', serif;
+    }
 
-        /* Filigrana y bordes góticos sutiles */
-        .gothic-card {
-            background: linear-gradient(165deg, rgba(24, 24, 30, 0.92) 0%, rgba(13, 13, 17, 0.96) 100%);
-            border: 1px solid rgba(243, 239, 230, 0.1);
-            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.75);
-            backdrop-filter: blur(12px);
-        }
+    .font-serif-body {
+      font-family: 'Cormorant Garamond', serif;
+    }
 
-        .gothic-card-crimson {
-            background: linear-gradient(165deg, rgba(32, 14, 18, 0.92) 0%, rgba(14, 10, 12, 0.97) 100%);
-            border: 1px solid rgba(184, 20, 36, 0.35);
-            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.85), inset 0 0 30px rgba(139, 14, 26, 0.12);
-        }
+    .gothic-panel {
+      background: linear-gradient(160deg, rgba(22, 13, 24, 0.96), rgba(11, 7, 13, 0.98));
+      border: 1px solid rgba(196, 167, 231, 0.18);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75), inset 0 0 25px rgba(139, 0, 30, 0.12);
+    }
 
-        .gothic-input {
-            background-color: rgba(10, 10, 12, 0.85);
-            border: 1px solid rgba(243, 239, 230, 0.16);
-            color: #f3efe6;
-            transition: all 0.25s ease;
-        }
+    .btn-crimson {
+      background: linear-gradient(135deg, #7a0019, #b01032);
+      border: 1px solid rgba(255, 190, 205, 0.25);
+      box-shadow: 0 6px 20px rgba(139, 0, 30, 0.45);
+      transition: all 0.2s ease;
+    }
 
-        .gothic-input:focus {
-            outline: none;
-            border-color: #b81424;
-            box-shadow: 0 0 0 3px rgba(184, 20, 36, 0.2);
-        }
+    .btn-crimson:hover:not(:disabled) {
+      background: linear-gradient(135deg, #960020, #cf173e);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 26px rgba(201, 24, 62, 0.6);
+    }
 
-        .btn-crimson {
-            background: linear-gradient(135deg, #8b0e1a 0%, #5c0710 100%);
-            border: 1px solid rgba(243, 239, 230, 0.2);
-            color: #f3efe6;
-            transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-            position: relative;
-            overflow: hidden;
-        }
+    .btn-crimson:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
 
-        .btn-crimson:hover:not(:disabled) {
-            background: linear-gradient(135deg, #a81120 0%, #700914 100%);
-            border-color: rgba(243, 239, 230, 0.4);
-            box-shadow: 0 0 24px rgba(184, 20, 36, 0.45);
-            transform: translateY(-1px);
-        }
+    .input-gothic {
+      background: rgba(8, 5, 10, 0.85);
+      border: 1px solid rgba(196, 167, 231, 0.22);
+      color: #f3eef8;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
 
-        .btn-crimson:active:not(:disabled) {
-            transform: translateY(1px);
-        }
+    .input-gothic:focus {
+      outline: none;
+      border-color: var(--lilac);
+      box-shadow: 0 0 0 3px rgba(196, 167, 231, 0.14);
+    }
 
-        .btn-crimson:disabled {
-            opacity: 0.45;
-            cursor: not-allowed;
-        }
+    .wheel-pointer {
+      width: 0;
+      height: 0;
+      border-left: 14px solid transparent;
+      border-right: 14px solid transparent;
+      border-top: 26px solid #e63956;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.85));
+    }
 
-        /* Sello de Lacre animado */
-        .wax-seal {
-            background: radial-gradient(circle at 35% 35%, #b81424, #660710 75%, #3d0308 100%);
-            box-shadow: 
-                0 6px 18px rgba(0, 0, 0, 0.8),
-                inset 0 2px 4px rgba(255, 255, 255, 0.25),
-                inset 0 -3px 6px rgba(0, 0, 0, 0.6);
-            border: 2px solid #45040a;
-        }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 25px rgba(139, 0, 30, 0.4); }
+      50% { box-shadow: 0 0 42px rgba(201, 24, 62, 0.75); }
+    }
 
-        /* Animación suave de aparición */
-        @keyframes fadeSlideUp {
-            from { opacity: 0; transform: translateY(14px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .animate-reveal {
-            animation: fadeSlideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-
-        /* Scrollbar personalizada */
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: #0a0a0c; }
-        ::-webkit-scrollbar-thumb { background: #2d2d38; border-radius: 99px; }
-        ::-webkit-scrollbar-thumb:hover { background: #8b0e1a; }
-    </style>
+    .wheel-halo {
+      animation: pulseGlow 3.5s infinite ease-in-out;
+    }
+  </style>
 </head>
-<body class="selection:bg-crimson selection:text-ivory flex flex-col justify-between">
+<body class="flex flex-col justify-between selection:bg-rose-900 selection:text-white">
 
-    <!-- Notificación Flotante (Toast) -->
-    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
-
-    <!-- Modal Personalizado (Confirmaciones / PIN / Reglas) -->
-    <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-        <div class="gothic-card-crimson rounded-2xl max-w-md w-full p-6 sm:p-8 relative animate-reveal">
-            <button id="modal-close-btn" class="absolute top-4 right-4 text-ivory/50 hover:text-ivory p-2 rounded-lg transition-colors">
-                <i data-lucide="x" class="w-5 h-5"></i>
-            </button>
-            <div id="modal-content"></div>
+  <!-- Encabezado -->
+  <header class="border-b border-purple-200/10 bg-black/50 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-full bg-gradient-to-br from-rose-800 to-rose-950 border border-purple-200/30 flex items-center justify-center shadow-lg">
+          <span class="text-rose-200 text-lg">🩸</span>
         </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-widest text-purple-100">EL CÍRCULO CARMESÍ</h1>
+          <p class="text-[11px] tracking-[0.22em] text-purple-300/60 uppercase">Pacto de Amigo Secreto</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btnSound" onclick="toggleSound()" title="Activar/Silenciar sonido"
+          class="px-2.5 py-1.5 rounded-lg border border-purple-200/15 bg-white/5 hover:bg-white/10 text-xs text-purple-200 transition">
+          🔊 Audio
+        </button>
+        <button id="btnResetRoom" onclick="resetToHome()" class="hidden px-3 py-1.5 rounded-lg border border-rose-500/30 bg-rose-950/40 hover:bg-rose-900/50 text-xs text-rose-200 transition">
+          Nueva Sala
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenido principal -->
+  <main class="max-w-4xl w-full mx-auto px-4 py-8 flex-1">
+
+    <!-- Aviso de modo de enlace -->
+    <div id="syncBanner" class="hidden mb-6 rounded-xl border border-purple-300/25 bg-purple-950/30 px-4 py-3 text-xs text-purple-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <span>🔗 <strong>Enlace sincronizado:</strong> Al agregar participantes o cerrar el sorteo, copia el enlace actualizado para compartir los cambios con todos.</span>
+      <button onclick="copyShareLink()" class="shrink-0 px-3 py-1.5 rounded-lg bg-purple-300/15 hover:bg-purple-300/25 border border-purple-300/30 text-purple-100 font-medium transition">
+        Copiar enlace
+      </button>
     </div>
 
-    <!-- Encabezado Principal -->
-    <header class="border-b border-ivory/10 bg-obsidian/70 backdrop-blur-md sticky top-0 z-30">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
-            <a href="#" id="home-link" class="flex items-center gap-3 group">
-                <div class="w-10 h-10 rounded-full wax-seal flex items-center justify-center text-ivory transition-transform duration-300 group-hover:scale-105">
-                    <i data-lucide="flame" class="w-5 h-5"></i>
-                </div>
-                <div>
-                    <h1 class="font-serif text-lg sm:text-xl font-bold tracking-wider text-ivory">EL CÍRCULO CARMESÍ</h1>
-                    <p class="text-[11px] uppercase tracking-[0.2em] text-ivory/50">Pacto de Amigo Secreto</p>
-                </div>
-            </a>
+    <!-- VISTA 1: CREAR O UNIRSE A SALA -->
+    <section id="viewCreate" class="max-w-xl mx-auto gothic-panel rounded-2xl p-6 sm:p-8">
+      <div class="text-center mb-6">
+        <span class="inline-block px-3 py-1 rounded-full text-[11px] tracking-widest uppercase bg-rose-950/80 border border-rose-500/30 text-rose-200 mb-3">
+          Convocatoria del Ritual
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-bold text-purple-100 tracking-wide">Forjar Nuevo Intercambio</h2>
+        <p class="font-serif-body italic text-lg text-purple-200/75 mt-1">
+          Configura la sala, registra a los invitados desde un mismo enlace o compártelo para que cada quien gire la ruleta.
+        </p>
+      </div>
 
-            <div class="flex items-center gap-2 sm:gap-3">
-                <button id="sound-toggle-btn" title="Activar/Silenciar sonido" class="p-2.5 rounded-xl border border-ivory/10 bg-charcoal/80 text-ivory/70 hover:text-ivory hover:border-ivory/25 transition-colors">
-                    <i data-lucide="volume-2" id="sound-icon" class="w-4 h-4"></i>
-                </button>
-                <button id="leave-room-btn" class="hidden text-xs sm:text-sm px-3.5 py-2 rounded-xl border border-ivory/15 bg-charcoal/80 text-ivory/80 hover:text-ivory hover:border-crimson-bright transition-colors flex items-center gap-1.5">
-                    <i data-lucide="door-open" class="w-4 h-4 text-crimson-bright"></i>
-                    <span>Salir de Sala</span>
-                </button>
-            </div>
-        </div>
-    </header>
-
-    <!-- Contenedor Principal -->
-    <main class="max-w-5xl mx-auto w-full px-4 sm:px-6 py-8 sm:py-12 flex-grow">
-
-        <!-- Pantalla de Carga Inicial -->
-        <div id="loading-view" class="flex flex-col items-center justify-center py-24 text-center">
-            <div class="w-14 h-14 rounded-full wax-seal flex items-center justify-center mb-5 animate-pulse">
-                <i data-lucide="sparkles" class="w-6 h-6 text-ivory"></i>
-            </div>
-            <p class="font-serif text-lg tracking-widest text-ivory/80">INVOCANDO EL SANTUARIO...</p>
-            <p class="text-xs text-ivory/45 mt-2">Conectando con la red en tiempo real</p>
+      <form id="formCreateRoom" class="space-y-4">
+        <div>
+          <label class="block text-xs uppercase tracking-wider text-purple-200/75 mb-1.5">Nombre del Evento *</label>
+          <input id="inputEventTitle" type="text" required placeholder="Ej. Intercambio Nocturno · Diciembre"
+            class="input-gothic w-full rounded-xl px-4 py-2.5 text-sm" />
         </div>
 
-        <!-- VISTA 1: LOBBY (Crear Sala o Unirse mediante Código) -->
-        <div id="lobby-view" class="hidden animate-reveal">
-            <div class="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
-                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-crimson/40 bg-crimson-dark/30 text-ivory/90 text-xs tracking-widest uppercase mb-4">
-                    <i data-lucide="feather" class="w-3.5 h-3.5 text-crimson-bright"></i>
-                    <span>Sorteo Sincronizado en Vivo</span>
-                </div>
-                <h2 class="font-serif text-3xl sm:text-5xl font-bold text-ivory leading-tight mb-4">
-                    Que el Azar Selle Vuestro Destino
-                </h2>
-                <p class="text-ivory/65 text-sm sm:text-base leading-relaxed">
-                    Crea una sala privada, comparte el enlace con tus invitados y deja que la ruleta revele en secreto a quién deberá agasajar cada alma, sin repeticiones ni errores.
-                </p>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
-                <!-- Tarjeta: Crear Nueva Sala -->
-                <div class="gothic-card-crimson rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center gap-3 mb-4">
-                            <div class="p-2.5 rounded-xl bg-crimson-dark/60 border border-crimson/40 text-crimson-bright">
-                                <i data-lucide="crown" class="w-5 h-5"></i>
-                            </div>
-                            <h3 class="font-serif text-xl font-semibold text-ivory">Fundar Nueva Sala</h3>
-                        </div>
-                        <p class="text-xs sm:text-sm text-ivory/60 mb-6">
-                            Configura los detalles del intercambio y obtén un enlace único para compartir en tu grupo.
-                        </p>
-
-                        <form id="create-room-form" class="space-y-4">
-                            <div>
-                                <label class="block text-xs uppercase tracking-wider text-ivory/70 mb-1.5">Nombre del Evento *</label>
-                                <input type="text" id="event-title" required maxlength="50" placeholder="Ej. Velada Invernal 2026" class="gothic-input w-full px-4 py-3 rounded-xl text-sm">
-                            </div>
-
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div>
-                                    <label class="block text-xs uppercase tracking-wider text-ivory/70 mb-1.5">Presupuesto Sugerido</label>
-                                    <input type="text" id="event-budget" maxlength="30" placeholder="Ej. $500 MXN" class="gothic-input w-full px-4 py-3 rounded-xl text-sm">
-                                </div>
-                                <div>
-                                    <label class="block text-xs uppercase tracking-wider text-ivory/70 mb-1.5">Fecha del Intercambio</label>
-                                    <input type="date" id="event-date" class="gothic-input w-full px-4 py-3 rounded-xl text-sm">
-                                </div>
-                            </div>
-
-                            <button type="submit" class="btn-crimson w-full py-3.5 px-6 rounded-xl font-serif font-semibold tracking-wider text-sm flex items-center justify-center gap-2 mt-2">
-                                <i data-lucide="sparkles" class="w-4 h-4"></i>
-                                <span>CREAR SALA Y GENERAR ENLACE</span>
-                            </button>
-                        </form>
-                    </div>
-                </div>
-
-                <!-- Tarjeta: Unirse a Sala Existente -->
-                <div class="gothic-card rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center gap-3 mb-4">
-                            <div class="p-2.5 rounded-xl bg-slateDark border border-ivory/15 text-ivory/80">
-                                <i data-lucide="key-round" class="w-5 h-5"></i>
-                            </div>
-                            <h3 class="font-serif text-xl font-semibold text-ivory">Entrar con Código</h3>
-                        </div>
-                        <p class="text-xs sm:text-sm text-ivory/60 mb-6">
-                            ¿Ya tienes el código de una sala creada por otro organizador? Ingrésalo aquí para unirte.
-                        </p>
-
-                        <form id="join-room-form" class="space-y-4">
-                            <div>
-                                <label class="block text-xs uppercase tracking-wider text-ivory/70 mb-1.5">Código de Sala (6 caracteres)</label>
-                                <input type="text" id="join-room-code" required maxlength="8" placeholder="EJ. NOX742" class="gothic-input w-full px-4 py-3.5 rounded-xl text-center font-serif text-lg tracking-[0.25em] uppercase">
-                            </div>
-
-                            <button type="submit" class="w-full py-3.5 px-6 rounded-xl border border-ivory/20 bg-slateDark hover:bg-ivory/10 text-ivory font-serif font-semibold tracking-wider text-sm transition-all flex items-center justify-center gap-2">
-                                <i data-lucide="arrow-right-circle" class="w-4 h-4 text-crimson-bright"></i>
-                                <span>ACCEDER A LA SALA</span>
-                            </button>
-                        </form>
-                    </div>
-
-                    <div class="mt-8 pt-6 border-t border-ivory/10">
-                        <h4 class="text-xs font-serif uppercase tracking-widest text-ivory/50 mb-3">¿Cómo funciona el pacto?</h4>
-                        <ul class="space-y-2 text-xs text-ivory/65">
-                            <li class="flex items-start gap-2">
-                                <span class="text-crimson-bright font-bold">I.</span>
-                                <span>Todos entran al mismo enlace y registran su nombre con un PIN secreto de 4 dígitos.</span>
-                            </li>
-                            <li class="flex items-start gap-2">
-                                <span class="text-crimson-bright font-bold">II.</span>
-                                <span>Al cerrar registros, se calcula un ciclo matemático perfecto sin repeticiones.</span>
-                            </li>
-                            <li class="flex items-start gap-2">
-                                <span class="text-crimson-bright font-bold">III.</span>
-                                <span>Cada quien gira la ruleta en su dispositivo para descubrir a su elegido.</span>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs uppercase tracking-wider text-purple-200/75 mb-1.5">Presupuesto Sugerido</label>
+            <input id="inputBudget" type="text" placeholder="Ej. $200 - $300 MXN"
+              class="input-gothic w-full rounded-xl px-4 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs uppercase tracking-wider text-purple-200/75 mb-1.5">Fecha de Entrega</label>
+            <input id="inputDate" type="text" placeholder="Ej. 20 de Diciembre"
+              class="input-gothic w-full rounded-xl px-4 py-2.5 text-sm" />
+          </div>
         </div>
 
-        <!-- VISTA 2: SALA ACTIVA (Registro + Lista en Vivo + Ruleta) -->
-        <div id="room-view" class="hidden animate-reveal space-y-6 sm:space-y-8">
-            
-            <!-- Cabecera de la Sala & Barra de Compartir -->
-            <div class="gothic-card-crimson rounded-2xl p-6 sm:p-8 relative overflow-hidden">
-                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-                    <div>
-                        <div class="flex flex-wrap items-center gap-2.5 mb-2">
-                            <span id="room-status-badge" class="px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-widest bg-emerald-950/80 text-emerald-300 border border-emerald-500/30">
-                                Registro Abierto
-                            </span>
-                            <span class="text-xs text-ivory/50 font-mono bg-obsidian/70 px-2.5 py-1 rounded-lg border border-ivory/10">
-                                ID: <strong id="display-room-code" class="text-ivory tracking-wider">------</strong>
-                            </span>
-                        </div>
-                        <h2 id="display-room-title" class="font-serif text-2xl sm:text-3xl font-bold text-ivory">
-                            Cargando evento...
-                        </h2>
-                        <div class="flex flex-wrap items-center gap-4 mt-3 text-xs sm:text-sm text-ivory/70">
-                            <span id="display-room-budget" class="flex items-center gap-1.5">
-                                <i data-lucide="coins" class="w-4 h-4 text-crimson-bright"></i>
-                                <span>Presupuesto: Libre</span>
-                            </span>
-                            <span id="display-room-date" class="flex items-center gap-1.5">
-                                <i data-lucide="calendar" class="w-4 h-4 text-crimson-bright"></i>
-                                <span>Fecha por definir</span>
-                            </span>
-                        </div>
-                    </div>
-
-                    <!-- Caja para Copiar Enlace -->
-                    <div class="bg-obsidian/80 border border-ivory/15 rounded-xl p-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 lg:min-w-[340px]">
-                        <div class="flex-grow overflow-hidden">
-                            <p class="text-[10px] uppercase tracking-widest text-ivory/45 mb-0.5">Enlace para compartir</p>
-                            <p id="share-url-text" class="text-xs text-ivory/85 truncate font-mono">https://...</p>
-                        </div>
-                        <button id="copy-link-btn" class="btn-crimson px-4 py-2.5 rounded-lg text-xs font-semibold tracking-wider uppercase flex items-center justify-center gap-1.5 shrink-0">
-                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                            <span>Copiar Enlace</span>
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Grid Principal de la Sala -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
-                
-                <!-- COLUMNA IZQUIERDA (5 cols): Registro / Control de Fase / Lista de Participantes -->
-                <div class="lg:col-span-5 space-y-6">
-                    
-                    <!-- Panel de Registro (Visible mientras status === 'open') -->
-                    <div id="registration-panel" class="gothic-card rounded-2xl p-6">
-                        <div class="flex items-center gap-2.5 mb-4">
-                            <i data-lucide="user-plus" class="w-5 h-5 text-crimson-bright"></i>
-                            <h3 class="font-serif text-lg font-semibold text-ivory">Inscribirse en el Sorteo</h3>
-                        </div>
-                        <p class="text-xs text-ivory/60 mb-5">
-                            Ingresa tu nombre y crea un PIN de 4 dígitos para proteger tu resultado cuando gire la ruleta.
-                        </p>
-
-                        <form id="register-participant-form" class="space-y-4">
-                            <div>
-                                <label class="block text-xs uppercase tracking-wider text-ivory/70 mb-1">Tu Nombre o Apodo *</label>
-                                <input type="text" id="part-name" required maxlength="28" placeholder="Ej. Valeria" class="gothic-input w-full px-3.5 py-2.5 rounded-xl text-sm">
-                            </div>
-
-                            <div>
-                                <label class="block text-xs uppercase tracking-wider text-ivory/70 mb-1">PIN Secreto (4 dígitos) *</label>
-                                <input type="password" id="part-pin" required pattern="[0-9]{4}" inputmode="numeric" maxlength="4" placeholder="••••" class="gothic-input w-full px-3.5 py-2.5 rounded-xl text-sm tracking-[0.4em] font-mono">
-                                <p class="text-[11px] text-ivory/45 mt-1">Lo necesitarás para girar tu ruleta en privado.</p>
-                            </div>
-
-                            <div>
-                                <label class="block text-xs uppercase tracking-wider text-ivory/70 mb-1">Pistas o Deseos (Opcional)</label>
-                                <textarea id="part-wishlist" rows="2" maxlength="140" placeholder="Ej. Libros de misterio, café en grano, velas aromáticas, talla M..." class="gothic-input w-full px-3.5 py-2 rounded-xl text-xs resize-none"></textarea>
-                            </div>
-
-                            <button type="submit" class="btn-crimson w-full py-3 px-4 rounded-xl font-serif font-semibold text-xs tracking-widest uppercase flex items-center justify-center gap-2">
-                                <i data-lucide="feather" class="w-4 h-4"></i>
-                                <span>Unirme a la Lista</span>
-                            </button>
-                        </form>
-                    </div>
-
-                    <!-- Panel de Lista de Participantes -->
-                    <div class="gothic-card rounded-2xl p-6">
-                        <div class="flex items-center justify-between mb-4">
-                            <div class="flex items-center gap-2.5">
-                                <i data-lucide="users" class="w-5 h-5 text-crimson-bright"></i>
-                                <h3 class="font-serif text-lg font-semibold text-ivory">Almas Registradas</h3>
-                            </div>
-                            <span id="participant-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slateDark border border-ivory/15 text-ivory">
-                                0
-                            </span>
-                        </div>
-
-                        <div id="participants-list" class="space-y-2.5 max-h-[340px] overflow-y-auto pr-1">
-                            <!-- Items dinámicos -->
-                        </div>
-
-                        <!-- Botón para Cerrar Registro e Iniciar Sorteo (Solo visible cuando status === 'open') -->
-                        <div id="start-draw-container" class="mt-6 pt-5 border-t border-ivory/10">
-                            <button id="start-draw-btn" disabled class="btn-crimson w-full py-3.5 px-4 rounded-xl font-serif font-bold text-xs tracking-widest uppercase flex items-center justify-center gap-2">
-                                <i data-lucide="lock" class="w-4 h-4"></i>
-                                <span>Cerrar Registro y Sortear</span>
-                            </button>
-                            <p id="min-participants-hint" class="text-[11px] text-center text-ivory/50 mt-2">
-                                Se requieren al menos 3 participantes para iniciar el sorteo.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- COLUMNA DERECHA (7 cols): Arena de la Ruleta Interactiva -->
-                <div class="lg:col-span-7">
-                    <div class="gothic-card-crimson rounded-2xl p-6 sm:p-8 flex flex-col items-center text-center relative">
-                        
-                        <!-- Estado A: Esperando cierre de registro -->
-                        <div id="wheel-waiting-state" class="w-full py-6">
-                            <div class="w-16 h-16 rounded-full wax-seal mx-auto flex items-center justify-center mb-4 opacity-90">
-                                <i data-lucide="hourglass" class="w-7 h-7 text-ivory"></i>
-                            </div>
-                            <h3 class="font-serif text-xl sm:text-2xl font-bold text-ivory mb-2">
-                                La Ruleta Aguarda en las Sombras
-                            </h3>
-                            <p class="text-xs sm:text-sm text-ivory/65 max-w-md mx-auto mb-6">
-                                Cuando todos los invitados se hayan registrado en la lista, pulsa <strong class="text-ivory">"Cerrar Registro y Sortear"</strong> para sellar las parejas secretas y habilitar los giros individuales.
-                            </p>
-                            <!-- Vista previa decorativa de la ruleta -->
-                            <div class="relative w-64 h-64 sm:w-72 sm:h-72 mx-auto opacity-65 pointer-events-none select-none">
-                                <canvas id="preview-wheel-canvas" class="w-full h-full"></canvas>
-                            </div>
-                        </div>
-
-                        <!-- Estado B: Sorteo Activo (Selección de Identidad + Ruleta + Revelación) -->
-                        <div id="wheel-active-state" class="hidden w-full">
-                            <div class="mb-6">
-                                <span class="text-[11px] uppercase tracking-[0.25em] text-crimson-bright font-semibold">El Sorteo Está Sellado</span>
-                                <h3 class="font-serif text-2xl sm:text-3xl font-bold text-ivory mt-1">Descubre tu Amigo Secreto</h3>
-                                <p class="text-xs sm:text-sm text-ivory/60 mt-1">
-                                    Selecciona tu nombre, valida tu PIN de 4 dígitos y haz girar la ruleta.
-                                </p>
-                            </div>
-
-                            <!-- Selector de Participante + Verificación PIN -->
-                            <div id="identity-verification-box" class="bg-obsidian/80 border border-ivory/15 rounded-xl p-4 sm:p-5 max-w-md mx-auto mb-6 text-left">
-                                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-                                    <div class="sm:col-span-7">
-                                        <label class="block text-[11px] uppercase tracking-wider text-ivory/60 mb-1">¿Quién eres?</label>
-                                        <select id="wheel-user-select" class="gothic-input w-full px-3 py-2.5 rounded-lg text-sm">
-                                            <option value="">-- Elige tu nombre --</option>
-                                        </select>
-                                    </div>
-                                    <div class="sm:col-span-5">
-                                        <label class="block text-[11px] uppercase tracking-wider text-ivory/60 mb-1">Tu PIN (4 dígitos)</label>
-                                        <input type="password" id="wheel-user-pin" maxlength="4" inputmode="numeric" placeholder="••••" class="gothic-input w-full px-3 py-2.5 rounded-lg text-sm text-center font-mono tracking-[0.35em]">
-                                    </div>
-                                </div>
-                                <button id="unlock-wheel-btn" class="btn-crimson w-full mt-3.5 py-2.5 px-4 rounded-lg text-xs font-serif font-semibold tracking-widest uppercase flex items-center justify-center gap-2">
-                                    <i data-lucide="unlock" class="w-3.5 h-3.5"></i>
-                                    <span>Validar Identidad</span>
-                                </button>
-                            </div>
-
-                            <!-- Contenedor de la Ruleta Interactiva -->
-                            <div id="wheel-arena" class="hidden flex-col items-center animate-reveal">
-                                <div class="flex items-center justify-between w-full max-w-md bg-obsidian/60 border border-ivory/10 px-4 py-2 rounded-xl mb-5">
-                                    <span class="text-xs text-ivory/70">Turno de: <strong id="current-spinner-name" class="text-ivory font-serif">---</strong></span>
-                                    <button id="change-user-btn" class="text-[11px] text-crimson-bright hover:underline">Cambiar persona</button>
-                                </div>
-
-                                <!-- Lienzo Canvas de la Ruleta con Aguja Gótica -->
-                                <div class="relative w-[290px] h-[290px] sm:w-[360px] sm:h-[360px] mx-auto my-2 flex items-center justify-center">
-                                    <!-- Puntero Superior (Daga/Aguja Carmesí) -->
-                                    <div class="absolute -top-3 left-1/2 -translate-x-1/2 z-20 drop-shadow-[0_4px_10px_rgba(0,0,0,0.9)]">
-                                        <svg width="36" height="44" viewBox="0 0 36 44" fill="none">
-                                            <path d="M18 44L3 12L18 0L33 12L18 44Z" fill="#b81424" stroke="#f3efe6" stroke-width="1.5"/>
-                                            <circle cx="18" cy="13" r="4" fill="#0a0a0c"/>
-                                        </svg>
-                                    </div>
-
-                                    <!-- Canvas Principal -->
-                                    <canvas id="roulette-canvas" class="w-full h-full rounded-full shadow-[0_0_45px_rgba(0,0,0,0.9)]"></canvas>
-
-                                    <!-- Botón Central (Sello de Lacre para Girar) -->
-                                    <button id="spin-wheel-btn" class="absolute w-20 h-20 sm:w-24 sm:h-24 rounded-full wax-seal flex flex-col items-center justify-center text-ivory font-serif font-bold tracking-wider text-xs sm:text-sm uppercase cursor-pointer hover:scale-105 active:scale-95 transition-transform z-10">
-                                        <span>GIRAR</span>
-                                    </button>
-                                </div>
-
-                                <!-- Tarjeta de Resultado Revelado -->
-                                <div id="result-reveal-card" class="hidden w-full max-w-md mt-6 bg-obsidian/95 border border-crimson-bright/60 rounded-2xl p-6 shadow-crimson-glow animate-reveal">
-                                    <p class="text-[11px] uppercase tracking-[0.25em] text-ivory/50 mb-1">El destino te ha unido con</p>
-                                    <h4 id="revealed-target-name" class="font-serif text-2xl sm:text-3xl font-extrabold text-crimson-bright tracking-wide mb-3">
-                                        ---
-                                    </h4>
-                                    <div class="bg-charcoal/90 border border-ivory/10 rounded-xl p-3.5 text-left">
-                                        <p class="text-[10px] uppercase tracking-widest text-ivory/45 mb-1 flex items-center gap-1.5">
-                                            <i data-lucide="scroll-text" class="w-3.5 h-3.5 text-crimson-bright"></i>
-                                            <span>Pistas y Deseos de Regalo</span>
-                                        </p>
-                                        <p id="revealed-target-wishlist" class="text-xs sm:text-sm text-ivory/85 italic">
-                                            "Sin preferencias registradas."
-                                        </p>
-                                    </div>
-                                    <p class="text-[11px] text-ivory/45 mt-4">
-                                        Guarda este secreto bajo llave. Puedes volver a consultarlo aquí cuando quieras usando tu PIN.
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-
-                    </div>
-                </div>
-
-            </div>
+        <div class="pt-2">
+          <button type="submit" class="btn-crimson w-full py-3 rounded-xl font-gothic font-bold tracking-widest text-sm text-white uppercase">
+            Abrir el Santuario
+          </button>
         </div>
-    </main>
+      </form>
+    </section>
 
-    <!-- Pie de Página -->
-    <footer class="border-t border-ivory/10 py-6 text-center text-xs text-ivory/40">
-        <p class="font-serif tracking-widest uppercase">El Círculo Carmesí &bull; Sorteo de Intercambio Sincronizado</p>
-    </footer>
+    <!-- VISTA 2: REGISTRO DE PARTICIPANTES (LOBBY ABIERTO) -->
+    <section id="viewLobby" class="hidden space-y-6">
+      <div class="gothic-panel rounded-2xl p-6 sm:p-7">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-purple-200/10 pb-5">
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <span class="px-2.5 py-0.5 rounded text-[10px] uppercase tracking-widest bg-emerald-950/80 border border-emerald-500/30 text-emerald-300">
+                Registro Abierto
+              </span>
+              <span id="roomCodeBadge" class="text-xs font-mono text-purple-300/70"></span>
+            </div>
+            <h2 id="displayEventTitle" class="text-2xl font-bold text-purple-100"></h2>
+            <p id="displayEventMeta" class="text-xs text-purple-200/70 mt-1"></p>
+          </div>
 
-    <!-- Lógica Firebase + Ruleta + Audio Sintetizado -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { 
-            getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, collection, addDoc, deleteDoc 
-        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+          <div class="flex flex-wrap gap-2">
+            <button onclick="copyShareLink()" class="px-4 py-2 rounded-xl border border-purple-300/30 bg-purple-950/40 hover:bg-purple-900/50 text-xs font-medium text-purple-100 transition">
+              📋 Copiar Link para Invitados
+            </button>
+          </div>
+        </div>
 
-        // ==========================================
-        // 1. CONFIGURACIÓN E INICIALIZACIÓN FIREBASE
-        // ==========================================
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'circulo-carmesi-secret-santa';
-        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-6">
+          <!-- Formulario de inscripción -->
+          <div class="lg:col-span-5 space-y-4">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-rose-300">Inscribir Participante</h3>
+            <form id="formAddParticipant" class="space-y-3">
+              <div>
+                <label class="block text-xs text-purple-200/75 mb-1">Tu Nombre *</label>
+                <input id="partName" type="text" required maxlength="28" placeholder="Ej. Lilielizabeth"
+                  class="input-gothic w-full rounded-xl px-3.5 py-2 text-sm" />
+              </div>
 
-        let app, auth, db;
-        let currentUser = null;
-        let currentRoomId = null;
-        let currentRoomData = null;
-        let participantsList = [];
-        let unsubscribeRoom = null;
-        let unsubscribeParticipants = null;
+              <div>
+                <label class="block text-xs text-purple-200/75 mb-1">PIN Secreto (4 números) *</label>
+                <input id="partPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required placeholder="Ej. 1904"
+                  class="input-gothic w-full rounded-xl px-3.5 py-2 text-sm tracking-[0.4em] font-mono" />
+                <p class="text-[11px] text-purple-300/55 mt-1">Lo usarás para desbloquear tu ruleta sin que nadie espíe.</p>
+              </div>
 
-        // Estado de sesión local para la ruleta
-        let unlockedParticipantId = null;
-        let isSpinning = false;
-        let currentWheelRotation = 0;
-        let soundEnabled = true;
+              <div>
+                <label class="block text-xs text-purple-200/75 mb-1">Pistas o deseos de regalo</label>
+                <textarea id="partWish" rows="2" maxlength="120" placeholder="Ej. Libros de fantasía oscura, tazas negras, chocolates..."
+                  class="input-gothic w-full rounded-xl px-3.5 py-2 text-sm resize-none"></textarea>
+              </div>
 
-        // Referencias DOM
-        const views = {
-            loading: document.getElementById('loading-view'),
-            lobby: document.getElementById('lobby-view'),
-            room: document.getElementById('room-view')
-        };
+              <button type="submit" class="btn-crimson w-full py-2.5 rounded-xl text-xs font-gothic font-bold uppercase tracking-widest text-white">
+                + Unirse al Círculo
+              </button>
+            </form>
+          </div>
 
-        // ==========================================
-        // 2. MOTOR DE SONIDO GÓTICO (WEB AUDIO API)
-        // ==========================================
-        const SoundEngine = {
-            ctx: null,
-            init() {
-                if (!this.ctx) {
-                    const AudioContext = window.AudioContext || window.webkitAudioContext;
-                    this.ctx = new AudioContext();
-                }
-                if (this.ctx.state === 'suspended') {
-                    this.ctx.resume();
-                }
-            },
-            playTick() {
-                if (!soundEnabled) return;
-                try {
-                    this.init();
-                    const osc = this.ctx.createOscillator();
-                    const gain = this.ctx.createGain();
-                    osc.type = 'triangle';
-                    osc.frequency.setValueAtTime(520, this.ctx.currentTime);
-                    osc.frequency.exponentialRampToValueAtTime(140, this.ctx.currentTime + 0.045);
+          <!-- Lista de inscritos -->
+          <div class="lg:col-span-7 flex flex-col justify-between bg-black/35 rounded-xl p-4 border border-purple-200/10">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-sm font-bold uppercase tracking-wider text-purple-200">
+                  Almas Registradas (<span id="participantCount">0</span>)
+                </h3>
+                <span class="text-[11px] text-purple-300/60">Mínimo 3 para sortear</span>
+              </div>
 
-                    gain.gain.setValueAtTime(0.18, this.ctx.currentTime);
-                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.045);
+              <ul id="participantList" class="space-y-2 max-h-64 overflow-y-auto pr-1">
+                <!-- Items dinámicos -->
+              </ul>
+            </div>
 
-                    osc.connect(gain);
-                    gain.connect(this.ctx.destination);
-                    osc.start();
-                    osc.stop(this.ctx.currentTime + 0.05);
-                } catch (e) {}
-            },
-            playRevealChord() {
-                if (!soundEnabled) return;
-                try {
-                    this.init();
-                    // Acorde menor dramático (Re menor oscuro: D3, F3, A3, D4)
-                    const freqs = [146.83, 174.61, 220.00, 293.66];
-                    const now = this.ctx.currentTime;
-                    freqs.forEach((f, idx) => {
-                        const osc = this.ctx.createOscillator();
-                        const gain = this.ctx.createGain();
-                        osc.type = idx === 0 ? 'sawtooth' : 'sine';
-                        osc.frequency.setValueAtTime(f, now);
+            <div class="mt-5 pt-4 border-t border-purple-200/10">
+              <button id="btnStartDraw" onclick="startSecretDraw()" disabled
+                class="btn-crimson w-full py-3 rounded-xl font-gothic font-bold text-xs sm:text-sm uppercase tracking-widest text-white">
+                Cerrar Registro y Sortear
+              </button>
+              <p class="text-[11px] text-center text-purple-300/60 mt-2">
+                Una vez sellado el sorteo, nadie se repite y nadie se saca a sí mismo.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-                        gain.gain.setValueAtTime(0.001, now);
-                        gain.gain.linearRampToValueAtTime(0.12 / (idx + 1), now + 0.15);
-                        gain.gain.exponentialRampToValueAtTime(0.0008, now + 2.4);
+    <!-- VISTA 3: RULETA DEL SORTEO SELLADO -->
+    <section id="viewWheel" class="hidden space-y-6">
+      <div class="gothic-panel rounded-2xl p-6 sm:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-purple-200/10 pb-4 mb-6">
+          <div>
+            <span class="px-2.5 py-0.5 rounded text-[10px] uppercase tracking-widest bg-rose-950 border border-rose-500/40 text-rose-200">
+              Pacto Sellado · Sin Repeticiones
+            </span>
+            <h2 id="wheelEventTitle" class="text-xl sm:text-2xl font-bold text-purple-100 mt-1"></h2>
+            <p id="wheelEventMeta" class="text-xs text-purple-200/70"></p>
+          </div>
+          <button onclick="copyShareLink()" class="self-start sm:self-center px-3.5 py-2 rounded-xl border border-purple-300/30 bg-purple-950/50 hover:bg-purple-900/60 text-xs text-purple-100 transition">
+            🔗 Compartir Link del Sorteo
+          </button>
+        </div>
 
-                        osc.connect(gain);
-                        gain.connect(this.ctx.destination);
-                        osc.start(now);
-                        osc.stop(now + 2.5);
-                    });
-                } catch (e) {}
-            }
-        };
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <!-- Panel izquierdo: Selección e identidad -->
+          <div class="lg:col-span-5 space-y-4">
+            <div class="bg-black/40 border border-purple-200/15 rounded-xl p-4 space-y-3">
+              <h3 class="text-sm font-bold uppercase tracking-wider text-purple-200">1. Identifícate</h3>
+              <div>
+                <label class="block text-xs text-purple-200/70 mb-1">Selecciona tu nombre</label>
+                <select id="selectUser" onchange="onSelectUserChange()" class="input-gothic w-full rounded-xl px-3.5 py-2.5 text-sm">
+                  <option value="">-- Elige quién eres --</option>
+                </select>
+              </div>
 
-        // ==========================================
-        // 3. UTILIDADES DE INTERFAZ (TOASTS Y MODALES)
-        // ==========================================
-        function showToast(message, type = 'info') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            const colors = {
-                info: 'border-ivory/20 bg-charcoal/95 text-ivory',
-                success: 'border-emerald-500/40 bg-emerald-950/95 text-emerald-100',
-                error: 'border-crimson-bright bg-crimson-dark/95 text-ivory'
-            };
-            toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-gothic text-xs sm:text-sm flex items-center gap-2.5 animate-reveal ${colors[type] || colors.info}`;
-            
-            const iconName = type === 'success' ? 'check-circle-2' : type === 'error' ? 'alert-triangle' : 'sparkles';
-            toast.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 shrink-0 text-crimson-bright"></i><span>${escapeHTML(message)}</span>`;
-            
-            container.appendChild(toast);
-            lucide.createIcons({ root: toast });
+              <div>
+                <label class="block text-xs text-purple-200/70 mb-1">Ingresa tu PIN de 4 dígitos</label>
+                <input id="verifyPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••"
+                  class="input-gothic w-full rounded-xl px-3.5 py-2 text-sm tracking-[0.45em] font-mono" />
+              </div>
 
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                toast.style.transform = 'translateY(-8px)';
-                toast.style.transition = 'all 0.3s ease';
-                setTimeout(() => toast.remove(), 300);
-            }, 3800);
+              <p id="pinErrorMsg" class="hidden text-xs text-rose-400 font-medium"></p>
+
+              <button id="btnSpinWheel" onclick="verifyAndSpin()"
+                class="btn-crimson w-full py-3 rounded-xl font-gothic font-bold text-xs sm:text-sm uppercase tracking-widest text-white">
+                Girar la Ruleta
+              </button>
+            </div>
+
+            <!-- Tarjeta de revelación -->
+            <div id="revealCard" class="hidden rounded-xl border border-rose-500/40 bg-gradient-to-br from-rose-950/70 to-purple-950/50 p-5 text-center space-y-2 shadow-xl">
+              <p class="text-[11px] uppercase tracking-[0.25em] text-rose-300">Tu Amigo Secreto es</p>
+              <h4 id="revealedName" class="text-2xl sm:text-3xl font-gothic font-black text-white tracking-wide"></h4>
+              <div class="pt-2 border-t border-white/10">
+                <p class="text-[11px] uppercase tracking-wider text-purple-200/70">Pistas de regalo:</p>
+                <p id="revealedWish" class="font-serif-body italic text-base text-purple-100 mt-0.5"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel derecho: Canvas de la ruleta -->
+          <div class="lg:col-span-7 flex flex-col items-center justify-center relative">
+            <div class="wheel-pointer z-20 -mb-3"></div>
+            <div class="relative rounded-full p-2 bg-gradient-to-b from-purple-300/25 to-rose-900/40 wheel-halo">
+              <canvas id="wheelCanvas" width="360" height="360" class="rounded-full max-w-[300px] sm:max-w-[360px] h-auto block"></canvas>
+              <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <div class="w-12 h-12 rounded-full bg-[#120914] border-2 border-purple-200/50 flex items-center justify-center shadow-inner">
+                  <span class="text-rose-400 text-sm">✦</span>
+                </div>
+              </div>
+            </div>
+            <p class="text-xs text-purple-300/60 mt-4 text-center">
+              La aguja se detendrá exactamente sobre la persona asignada a tu nombre.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast notificación -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-xl bg-[#1b0f1e] border border-purple-300/30 text-xs text-purple-100 shadow-2xl"></div>
+
+  <footer class="border-t border-purple-200/10 py-4 text-center text-[11px] tracking-widest text-purple-300/45 uppercase">
+    El Círculo Carmesí · Sorteo de Intercambio Sin Repeticiones
+  </footer>
+
+  <script>
+    // =========================================================
+    // ESTADO GLOBAL (100% AUTÓNOMO EN NAVEGADOR + URL COMPARTIDA)
+    // =========================================================
+    let state = {
+      id: '',
+      title: '',
+      budget: '',
+      date: '',
+      status: 'lobby', // 'lobby' | 'drawn'
+      participants: [] // { id, name, pin, wish, targetId }
+    };
+
+    let soundEnabled = true;
+    let isSpinning = false;
+    let currentWheelAngle = 0;
+
+    const STORAGE_KEY = 'circulo_carmesi_room_v2';
+
+    // =========================================================
+    // INICIALIZACIÓN INMEDIATA (SIN PANTALLA DE CARGA EXTERNA)
+    // =========================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadInitialState();
+      renderApp();
+    });
+
+    function encodeStateToHash(obj) {
+      const json = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(json);
+      let bin = '';
+      bytes.forEach(b => bin += String.fromCharCode(b));
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function decodeStateFromHash(str) {
+      try {
+        let base64 = str.replace(/-/g, '+').replace(/_/g, '/');
+        while (base64.length % 4) base64 += '=';
+        const bin = atob(base64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const json = new TextDecoder().decode(bytes);
+        return JSON.parse(json);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function loadInitialState() {
+      const hash = window.location.hash.replace(/^#/, '');
+      if (hash.startsWith('sala=')) {
+        const parsed = decodeStateFromHash(hash.slice(5));
+        if (parsed && parsed.title) {
+          state = parsed;
+          saveState(false);
+          return;
         }
+      }
 
-        function openModal(htmlContent) {
-            const modal = document.getElementById('custom-modal');
-            document.getElementById('modal-content').innerHTML = htmlContent;
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            lucide.createIcons({ root: modal });
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (parsed && parsed.title) {
+            state = parsed;
+            updateUrlHash();
+          }
+        } catch (e) {
+          localStorage.removeItem(STORAGE_KEY);
         }
+      }
+    }
 
-        function closeModal() {
-            const modal = document.getElementById('custom-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
+    function saveState(updateHash = true) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (updateHash && state.title) {
+        updateUrlHash();
+      }
+    }
 
-        document.getElementById('modal-close-btn').addEventListener('click', closeModal);
-        document.getElementById('custom-modal').addEventListener('click', (e) => {
-            if (e.target.id === 'custom-modal') closeModal();
-        });
+    function updateUrlHash() {
+      const encoded = encodeStateToHash(state);
+      history.replaceState(null, '', '#sala=' + encoded);
+    }
 
-        function escapeHTML(str) {
-            if (!str) return '';
-            return str.replace(/[&<>"']/g, m => ({
-                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-            }[m]));
-        }
+    // =========================================================
+    // CREACIÓN DE SALA Y PARTICIPANTES
+    // =========================================================
+    document.getElementById('formCreateRoom').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = document.getElementById('inputEventTitle').value.trim();
+      const budget = document.getElementById('inputBudget').value.trim();
+      const date = document.getElementById('inputDate').value.trim();
+      if (!title) return;
 
-        function switchView(viewName) {
-            Object.values(views).forEach(el => el.classList.add('hidden'));
-            views[viewName].classList.remove('hidden');
+      state = {
+        id: 'SALA-' + Math.random().toString(36).substring(2, 6).toUpperCase(),
+        title,
+        budget,
+        date,
+        status: 'lobby',
+        participants: []
+      };
 
-            const leaveBtn = document.getElementById('leave-room-btn');
-            if (viewName === 'room') {
-                leaveBtn.classList.remove('hidden');
-            } else {
-                leaveBtn.classList.add('hidden');
-            }
-        }
+      saveState(true);
+      renderApp();
+      showToast('Santuario creado. Registra a los participantes o comparte el enlace.');
+    });
 
-        // ==========================================
-        // 4. ALGORITMO DE DERANGEMENT (SIN REPETICIONES)
-        // ==========================================
-        function generateDerangement(participants) {
-            // Crea una permutación aleatoria sin puntos fijos (nadie se saca a sí mismo)
-            // Usamos un ciclo Hamiltoniano aleatorio para garantizar 100% que nadie se saca a sí mismo
-            // y todos forman un único ciclo cerrado sin sub-bucles aislados de 2 personas si son >= 3.
-            const shuffled = [...participants];
-            for (let i = shuffled.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-            }
+    document.getElementById('formAddParticipant').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nameInput = document.getElementById('partName');
+      const pinInput = document.getElementById('partPin');
+      const wishInput = document.getElementById('partWish');
 
-            const assignments = {};
-            for (let i = 0; i < shuffled.length; i++) {
-                const giver = shuffled[i];
-                const receiver = shuffled[(i + 1) % shuffled.length];
-                assignments[giver.id] = receiver.id;
-            }
-            return assignments;
-        }
+      const name = nameInput.value.trim();
+      const pin = pinInput.value.trim();
+      const wish = wishInput.value.trim();
 
-        function generateRoomCode() {
-            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-            let code = '';
-            for (let i = 0; i < 6; i++) {
-                code += chars.charAt(Math.floor(Math.random() * chars.length));
-            }
-            return code;
-        }
+      if (!name) return;
+      if (!/^\d{4}$/.test(pin)) {
+        showToast('El PIN debe tener exactamente 4 números.');
+        return;
+      }
 
-        // ==========================================
-        // 5. GESTIÓN DE SALAS Y FIRESTORE EN VIVO
-        // ==========================================
-        async function initApp() {
-            lucide.createIcons();
+      const duplicate = state.participants.some(
+        p => p.name.toLowerCase() === name.toLowerCase()
+      );
+      if (duplicate) {
+        showToast('Ese nombre ya está registrado en el círculo.');
+        return;
+      }
 
-            if (!firebaseConfig) {
-                showToast('Error: Configuración de base de datos no disponible.', 'error');
-                return;
-            }
+      state.participants.push({
+        id: 'p_' + Date.now() + '_' + Math.random().toString(36).substring(2, 5),
+        name,
+        pin,
+        wish: wish || 'Sin pistas específicas (sorpresa libre)',
+        targetId: null
+      });
 
-            try {
-                app = initializeApp(firebaseConfig);
-                auth = getAuth(app);
-                db = getFirestore(app);
+      nameInput.value = '';
+      pinInput.value = '';
+      wishInput.value = '';
 
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
-                    currentUser = cred.user;
-                } else {
-                    const cred = await signInAnonymously(auth);
-                    currentUser = cred.user;
-                }
+      saveState(true);
+      renderApp();
+      playTone(520, 0.08);
+      showToast(`${name} se ha unido al círculo.`);
+    });
 
-                // Verificar si hay un código de sala en la URL (?sala=XXXXXX o #sala=XXXXXX)
-                const urlParams = new URLSearchParams(window.location.search);
-                const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
-                const roomFromUrl = (urlParams.get('sala') || hashParams.get('sala') || '').trim().toUpperCase();
+    function removeParticipant(id) {
+      if (state.status !== 'lobby') return;
+      state.participants = state.participants.filter(p => p.id !== id);
+      saveState(true);
+      renderApp();
+    }
 
-                if (roomFromUrl) {
-                    await enterRoom(roomFromUrl);
-                } else {
-                    switchView('lobby');
-                }
-            } catch (error) {
-                console.error("Error de inicialización:", error);
-                showToast('No se pudo conectar con el servidor.', 'error');
-                switchView('lobby');
-            }
-        }
+    // =========================================================
+    // ALGORITMO DE SORTEO SIN REPETICIONES (CICLO HAMILTONIANO)
+    // =========================================================
+    function startSecretDraw() {
+      const list = [...state.participants];
+      if (list.length < 3) {
+        showToast('Se necesitan al menos 3 participantes para realizar el sorteo.');
+        return;
+      }
 
-        function getShareableUrl(roomCode) {
-            const url = new URL(window.location.href);
-            url.searchParams.set('sala', roomCode);
-            url.hash = '';
-            return url.toString();
-        }
+      // Mezcla Fisher-Yates
+      for (let i = list.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [list[i], list[j]] = [list[j], list[i]];
+      }
 
-        function updateBrowserUrl(roomCode) {
-            try {
-                const url = new URL(window.location.href);
-                if (roomCode) {
-                    url.searchParams.set('sala', roomCode);
-                } else {
-                    url.searchParams.delete('sala');
-                }
-                window.history.replaceState({}, '', url.toString());
-            } catch (e) {}
-        }
+      // Ciclo cerrado: list[i] regala a list[(i + 1) % n]
+      // Garantiza: nadie se saca a sí mismo, nadie se repite, un solo ciclo completo
+      const targetMap = {};
+      for (let i = 0; i < list.length; i++) {
+        const giver = list[i];
+        const receiver = list[(i + 1) % list.length];
+        targetMap[giver.id] = receiver.id;
+      }
 
-        // Crear nueva sala
-        document.getElementById('create-room-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            if (!currentUser) return;
+      state.participants = state.participants.map(p => ({
+        ...p,
+        targetId: targetMap[p.id]
+      }));
+      state.status = 'drawn';
 
-            const title = document.getElementById('event-title').value.trim();
-            const budget = document.getElementById('event-budget').value.trim();
-            const date = document.getElementById('event-date').value;
+      saveState(true);
+      renderApp();
+      playTone(660, 0.18);
+      showToast('¡Sorteo sellado! Comparte el enlace actualizado para que cada quien gire la ruleta.');
+    }
 
-            if (!title) return;
+    // =========================================================
+    // RENDERIZADO DE INTERFAZ
+    // =========================================================
+    function renderApp() {
+      const viewCreate = document.getElementById('viewCreate');
+      const viewLobby = document.getElementById('viewLobby');
+      const viewWheel = document.getElementById('viewWheel');
+      const btnResetRoom = document.getElementById('btnResetRoom');
+      const syncBanner = document.getElementById('syncBanner');
 
-            const btn = e.target.querySelector('button[type="submit"]');
-            btn.disabled = true;
+      viewCreate.classList.add('hidden');
+      viewLobby.classList.add('hidden');
+      viewWheel.classList.add('hidden');
 
-            try {
-                const roomCode = generateRoomCode();
-                const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', roomCode);
+      if (!state.title) {
+        viewCreate.classList.remove('hidden');
+        btnResetRoom.classList.add('hidden');
+        syncBanner.classList.add('hidden');
+        return;
+      }
 
-                await setDoc(roomRef, {
-                    code: roomCode,
-                    title: title,
-                    budget: budget || 'Libre',
-                    date: date || '',
-                    status: 'open', // 'open' | 'drawn'
-                    createdAt: Date.now(),
-                    creatorUid: currentUser.uid
-                });
+      btnResetRoom.classList.remove('hidden');
+      syncBanner.classList.remove('hidden');
 
-                showToast(`Sala "${title}" creada con éxito.`, 'success');
-                await enterRoom(roomCode);
-            } catch (err) {
-                console.error(err);
-                showToast('Error al crear la sala. Intenta de nuevo.', 'error');
-            } finally {
-                btn.disabled = false;
-            }
-        });
+      const metaParts = [];
+      if (state.budget) metaParts.push(`Presupuesto: ${state.budget}`);
+      if (state.date) metaParts.push(`Fecha: ${state.date}`);
+      const metaText = metaParts.length ? metaParts.join(' · ') : 'Intercambio sin monto fijo';
 
-        // Unirse a sala por código
-        document.getElementById('join-room-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const code = document.getElementById('join-room-code').value.trim().toUpperCase();
-            if (!code) return;
-            await enterRoom(code);
-        });
+      if (state.status === 'lobby') {
+        viewLobby.classList.remove('hidden');
+        document.getElementById('roomCodeBadge').textContent = state.id;
+        document.getElementById('displayEventTitle').textContent = state.title;
+        document.getElementById('displayEventMeta').textContent = metaText;
+        document.getElementById('participantCount').textContent = state.participants.length;
 
-        // Entrar y suscribirse en tiempo real a una sala
-        async function enterRoom(roomCode) {
-            if (!currentUser) return;
-            switchView('loading');
+        const ul = document.getElementById('participantList');
+        ul.innerHTML = '';
 
-            // Limpiar suscripciones previas si existían
-            if (unsubscribeRoom) unsubscribeRoom();
-            if (unsubscribeParticipants) unsubscribeParticipants();
-            unlockedParticipantId = null;
-
-            const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', roomCode);
-
-            try {
-                const snap = await getDoc(roomRef);
-                if (!snap.exists()) {
-                    showToast(`No existe ninguna sala con el código "${roomCode}".`, 'error');
-                    updateBrowserUrl(null);
-                    switchView('lobby');
-                    return;
-                }
-
-                currentRoomId = roomCode;
-                updateBrowserUrl(roomCode);
-
-                // Escuchar cambios en el documento de la sala
-                unsubscribeRoom = onSnapshot(roomRef, (docSnap) => {
-                    if (!docSnap.exists()) {
-                        showToast('La sala fue eliminada.', 'error');
-                        leaveRoom();
-                        return;
-                    }
-                    currentRoomData = docSnap.data();
-                    renderRoomHeader();
-                    renderRoomState();
-                }, (err) => {
-                    console.error("Error onSnapshot room:", err);
-                });
-
-                // Escuchar cambios en los participantes de la sala
-                const partsCol = collection(db, 'artifacts', appId, 'public', 'data', `room_${roomCode}_participants`);
-                unsubscribeParticipants = onSnapshot(partsCol, (querySnap) => {
-                    const list = [];
-                    querySnap.forEach(d => {
-                        list.push({ id: d.id, ...d.data() });
-                    });
-                    // Ordenar en memoria por orden de registro
-                    list.sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
-                    participantsList = list;
-                    renderParticipantsList();
-                    renderRoomState();
-                }, (err) => {
-                    console.error("Error onSnapshot participants:", err);
-                });
-
-                switchView('room');
-            } catch (err) {
-                console.error(err);
-                showToast('Error al acceder a la sala.', 'error');
-                switchView('lobby');
-            }
-        }
-
-        function leaveRoom() {
-            if (unsubscribeRoom) unsubscribeRoom();
-            if (unsubscribeParticipants) unsubscribeParticipants();
-            currentRoomId = null;
-            currentRoomData = null;
-            participantsList = [];
-            unlockedParticipantId = null;
-            updateBrowserUrl(null);
-            switchView('lobby');
-        }
-
-        document.getElementById('leave-room-btn').addEventListener('click', leaveRoom);
-        document.getElementById('home-link').addEventListener('click', (e) => {
-            e.preventDefault();
-            if (currentRoomId) leaveRoom();
-        });
-
-        // Copiar enlace para compartir
-        document.getElementById('copy-link-btn').addEventListener('click', () => {
-            if (!currentRoomId) return;
-            const shareUrl = getShareableUrl(currentRoomId);
-            const tempInput = document.createElement('input');
-            tempInput.value = shareUrl;
-            document.body.appendChild(tempInput);
-            tempInput.select();
-            document.execCommand('copy');
-            document.body.removeChild(tempInput);
-            showToast('¡Enlace copiado! Compártelo en WhatsApp o tu grupo.', 'success');
-        });
-
-        // ==========================================
-        // 6. REGISTRO DE PARTICIPANTES Y LISTA EN VIVO
-        // ==========================================
-        document.getElementById('register-participant-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            if (!currentUser || !currentRoomId || currentRoomData?.status !== 'open') return;
-
-            const name = document.getElementById('part-name').value.trim();
-            const pin = document.getElementById('part-pin').value.trim();
-            const wishlist = document.getElementById('part-wishlist').value.trim();
-
-            if (!name || !/^\d{4}$/.test(pin)) {
-                showToast('Ingresa un nombre válido y un PIN numérico de 4 dígitos.', 'error');
-                return;
-            }
-
-            // Verificar que el nombre no esté repetido en la misma sala
-            const exists = participantsList.some(p => p.name.toLowerCase() === name.toLowerCase());
-            if (exists) {
-                showToast(`El nombre "${name}" ya está registrado en esta sala. Usa un apellido o apodo.`, 'error');
-                return;
-            }
-
-            const btn = e.target.querySelector('button[type="submit"]');
-            btn.disabled = true;
-
-            try {
-                const partsCol = collection(db, 'artifacts', appId, 'public', 'data', `room_${currentRoomId}_participants`);
-                await addDoc(partsCol, {
-                    name: name,
-                    pin: pin,
-                    wishlist: wishlist || '',
-                    assignedToId: null,
-                    hasSpun: false,
-                    joinedAt: Date.now()
-                });
-
-                document.getElementById('part-name').value = '';
-                document.getElementById('part-pin').value = '';
-                document.getElementById('part-wishlist').value = '';
-                showToast(`¡${name} se ha unido al círculo!`, 'success');
-            } catch (err) {
-                console.error(err);
-                showToast('No se pudo completar el registro.', 'error');
-            } finally {
-                btn.disabled = false;
-            }
-        });
-
-        function renderRoomHeader() {
-            if (!currentRoomData) return;
-            document.getElementById('display-room-code').textContent = currentRoomData.code;
-            document.getElementById('display-room-title').textContent = currentRoomData.title;
-            document.getElementById('share-url-text').textContent = getShareableUrl(currentRoomData.code);
-
-            document.getElementById('display-room-budget').innerHTML = `
-                <i data-lucide="coins" class="w-4 h-4 text-crimson-bright"></i>
-                <span>Presupuesto: <strong class="text-ivory">${escapeHTML(currentRoomData.budget || 'Libre')}</strong></span>
+        if (state.participants.length === 0) {
+          ul.innerHTML = `<li class="text-xs text-purple-300/50 italic py-6 text-center">Aún no hay almas registradas en este círculo.</li>`;
+        } else {
+          state.participants.forEach((p, idx) => {
+            const li = document.createElement('li');
+            li.className = 'flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-white/[0.03] border border-purple-200/10';
+            li.innerHTML = `
+              <div class="min-w-0">
+                <p class="text-sm font-medium text-purple-100 truncate">${idx + 1}. ${escapeHtml(p.name)}</p>
+                <p class="text-[11px] text-purple-300/60 truncate">${escapeHtml(p.wish)}</p>
+              </div>
+              <button onclick="removeParticipant('${p.id}')" title="Quitar"
+                class="text-xs text-rose-400/80 hover:text-rose-300 px-2 py-1 rounded hover:bg-rose-950/50 transition">
+                ✕
+              </button>
             `;
-
-            const dateStr = currentRoomData.date 
-                ? new Date(currentRoomData.date + 'T12:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })
-                : 'Fecha por definir';
-            document.getElementById('display-room-date').innerHTML = `
-                <i data-lucide="calendar" class="w-4 h-4 text-crimson-bright"></i>
-                <span>${escapeHTML(dateStr)}</span>
-            `;
-
-            const badge = document.getElementById('room-status-badge');
-            if (currentRoomData.status === 'open') {
-                badge.className = 'px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-widest bg-emerald-950/80 text-emerald-300 border border-emerald-500/30';
-                badge.textContent = 'Registro Abierto';
-            } else {
-                badge.className = 'px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-widest bg-crimson-dark text-ivory border border-crimson-bright/50';
-                badge.textContent = 'Sorteo Sellado • Ruleta Activa';
-            }
-            lucide.createIcons();
+            ul.appendChild(li);
+          });
         }
 
-        function renderParticipantsList() {
-            const container = document.getElementById('participants-list');
-            const countBadge = document.getElementById('participant-count-badge');
-            const startBtn = document.getElementById('start-draw-btn');
-            const minHint = document.getElementById('min-participants-hint');
+        const btnDraw = document.getElementById('btnStartDraw');
+        btnDraw.disabled = state.participants.length < 3;
+      } else {
+        viewWheel.classList.remove('hidden');
+        document.getElementById('wheelEventTitle').textContent = state.title;
+        document.getElementById('wheelEventMeta').textContent = metaText;
 
-            countBadge.textContent = participantsList.length;
-
-            if (participantsList.length === 0) {
-                container.innerHTML = `
-                    <div class="text-center py-8 border border-dashed border-ivory/15 rounded-xl">
-                        <p class="text-xs text-ivory/45">Aún no hay almas inscritas.<br>Comparte el enlace para comenzar.</p>
-                    </div>
-                `;
-            } else {
-                container.innerHTML = participantsList.map((p, index) => {
-                    const isDrawn = currentRoomData?.status === 'drawn';
-                    let statusTag = '';
-
-                    if (!isDrawn) {
-                        statusTag = `
-                            <button data-remove-id="${p.id}" data-remove-name="${escapeHTML(p.name)}" title="Eliminar participante" class="remove-part-btn text-ivory/35 hover:text-crimson-bright p-1.5 rounded-lg transition-colors">
-                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                            </button>
-                        `;
-                    } else if (p.hasSpun) {
-                        statusTag = `
-                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] uppercase tracking-wider bg-crimson-dark/80 text-ivory border border-crimson-bright/40">
-                                <i data-lucide="check" class="w-3 h-3 text-crimson-bright"></i>
-                                Ya giró
-                            </span>
-                        `;
-                    } else {
-                        statusTag = `
-                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] uppercase tracking-wider bg-slateDark text-ivory/50 border border-ivory/10">
-                                Pendiente
-                            </span>
-                        `;
-                    }
-
-                    return `
-                        <div class="flex items-center justify-between bg-obsidian/70 border border-ivory/10 px-3.5 py-2.5 rounded-xl">
-                            <div class="flex items-center gap-3 min-w-0">
-                                <span class="w-6 h-6 rounded-full bg-slateDark border border-ivory/15 flex items-center justify-center text-[11px] font-serif text-ivory/70 shrink-0">
-                                    ${index + 1}
-                                </span>
-                                <div class="truncate">
-                                    <p class="text-sm font-medium text-ivory truncate">${escapeHTML(p.name)}</p>
-                                    ${p.wishlist ? `<p class="text-[11px] text-ivory/45 truncate"><i data-lucide="sparkles" class="w-2.5 h-2.5 inline mr-1 text-crimson-bright"></i>Con pistas de regalo</p>` : ''}
-                                </div>
-                            </div>
-                            <div class="shrink-0 ml-2">
-                                ${statusTag}
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-
-                // Eventos para eliminar participante (con confirmación por PIN)
-                container.querySelectorAll('.remove-part-btn').forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        const pId = btn.getAttribute('data-remove-id');
-                        const pName = btn.getAttribute('data-remove-name');
-                        promptRemoveParticipant(pId, pName);
-                    });
-                });
-            }
-
-            // Habilitar botón de iniciar sorteo si hay >= 3 participantes
-            if (participantsList.length >= 3) {
-                startBtn.disabled = false;
-                minHint.textContent = `¡Listo! Hay ${participantsList.length} participantes listos para el sorteo.`;
-                minHint.classList.replace('text-ivory/50', 'text-emerald-400/80');
-            } else {
-                startBtn.disabled = true;
-                const faltan = 3 - participantsList.length;
-                minHint.textContent = `Falta${faltan > 1 ? 'n' : ''} ${faltan} participante${faltan > 1 ? 's' : ''} más para iniciar el sorteo.`;
-                minHint.classList.replace('text-emerald-400/80', 'text-ivory/50');
-            }
-
-            lucide.createIcons({ root: container });
-        }
-
-        function promptRemoveParticipant(participantId, participantName) {
-            const target = participantsList.find(p => p.id === participantId);
-            if (!target) return;
-
-            openModal(`
-                <div class="text-center">
-                    <div class="w-12 h-12 rounded-full wax-seal mx-auto flex items-center justify-center mb-3">
-                        <i data-lucide="user-x" class="w-5 h-5 text-ivory"></i>
-                    </div>
-                    <h4 class="font-serif text-lg font-bold text-ivory mb-1">Retirar a ${escapeHTML(participantName)}</h4>
-                    <p class="text-xs text-ivory/65 mb-4">Ingresa su PIN de 4 dígitos para confirmar su salida de la sala.</p>
-                    <form id="confirm-remove-form" class="space-y-3">
-                        <input type="password" id="remove-pin-input" required maxlength="4" inputmode="numeric" placeholder="••••" class="gothic-input w-40 mx-auto block px-4 py-2.5 rounded-xl text-center font-mono text-lg tracking-[0.4em]">
-                        <button type="submit" class="btn-crimson w-full py-2.5 rounded-xl text-xs font-serif font-semibold uppercase tracking-widest">
-                            Confirmar Eliminación
-                        </button>
-                    </form>
-                </div>
-            `);
-
-            document.getElementById('confirm-remove-form').addEventListener('submit', async (e) => {
-                e.preventDefault();
-                const enteredPin = document.getElementById('remove-pin-input').value.trim();
-                if (enteredPin !== target.pin) {
-                    showToast('PIN incorrecto. No se puede eliminar.', 'error');
-                    return;
-                }
-                try {
-                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', `room_${currentRoomId}_participants`, participantId);
-                    await deleteDoc(docRef);
-                    closeModal();
-                    showToast(`${participantName} fue retirado de la sala.`, 'info');
-                } catch (err) {
-                    showToast('Error al eliminar participante.', 'error');
-                }
-            });
-        }
-
-        // ==========================================
-        // 7. CIERRE DE REGISTRO Y GENERACIÓN DEL SORTEO
-        // ==========================================
-        document.getElementById('start-draw-btn').addEventListener('click', () => {
-            if (participantsList.length < 3) return;
-
-            openModal(`
-                <div class="text-center">
-                    <div class="w-14 h-14 rounded-full wax-seal mx-auto flex items-center justify-center mb-4">
-                        <i data-lucide="shield-alert" class="w-6 h-6 text-ivory"></i>
-                    </div>
-                    <h4 class="font-serif text-xl font-bold text-ivory mb-2">¿Sellar el Pacto Ahora?</h4>
-                    <p class="text-xs sm:text-sm text-ivory/70 mb-5 leading-relaxed">
-                        Se cerrará el registro para los <strong class="text-ivory">${participantsList.length} participantes</strong> inscritos y se asignará un amigo secreto único e irrepetible a cada uno. Ya no podrán entrar más personas.
-                    </p>
-                    <div class="flex flex-col sm:flex-row gap-3">
-                        <button id="cancel-seal-btn" class="flex-1 py-2.5 px-4 rounded-xl border border-ivory/20 text-xs font-semibold uppercase tracking-wider text-ivory/80 hover:bg-ivory/10">
-                            Esperar más
-                        </button>
-                        <button id="confirm-seal-btn" class="flex-1 btn-crimson py-2.5 px-4 rounded-xl text-xs font-serif font-bold uppercase tracking-wider">
-                            Sí, Sellar Sorteo
-                        </button>
-                    </div>
-                </div>
-            `);
-
-            document.getElementById('cancel-seal-btn').addEventListener('click', closeModal);
-            document.getElementById('confirm-seal-btn').addEventListener('click', executeSecretDraw);
+        const select = document.getElementById('selectUser');
+        const prevVal = select.value;
+        select.innerHTML = '<option value="">-- Elige quién eres --</option>';
+        state.participants.forEach(p => {
+          const opt = document.createElement('option');
+          opt.value = p.id;
+          opt.textContent = p.name;
+          select.appendChild(opt);
         });
+        if (prevVal) select.value = prevVal;
 
-        async function executeSecretDraw() {
-            const btn = document.getElementById('confirm-seal-btn');
-            if (btn) btn.disabled = true;
+        drawWheelCanvas(currentWheelAngle);
+      }
+    }
 
-            try {
-                // 1. Generar ciclo matemático sin repeticiones
-                const assignments = generateDerangement(participantsList);
+    function onSelectUserChange() {
+      document.getElementById('verifyPinInput').value = '';
+      document.getElementById('pinErrorMsg').classList.add('hidden');
+      document.getElementById('revealCard').classList.add('hidden');
+    }
 
-                // 2. Guardar cada asignación en el documento del participante correspondiente
-                const updatePromises = participantsList.map(p => {
-                    const pRef = doc(db, 'artifacts', appId, 'public', 'data', `room_${currentRoomId}_participants`, p.id);
-                    return updateDoc(pRef, {
-                        assignedToId: assignments[p.id]
-                    });
-                });
+    // =========================================================
+    // RULETA INTERACTIVA Y REVELACIÓN CON PIN
+    // =========================================================
+    function drawWheelCanvas(rotationRad) {
+      const canvas = document.getElementById('wheelCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const radius = cx - 8;
 
-                await Promise.all(updatePromises);
+      const items = state.participants;
+      const n = items.length;
+      if (n === 0) return;
 
-                // 3. Cambiar estado de la sala a 'drawn'
-                const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', currentRoomId);
-                await updateDoc(roomRef, {
-                    status: 'drawn',
-                    drawnAt: Date.now()
-                });
+      const sliceAngle = (2 * Math.PI) / n;
+      const palette = ['#4a0818', '#1f1326', '#6e0d25', '#2c1b36', '#380915', '#17111c'];
 
-                closeModal();
-                SoundEngine.playRevealChord();
-                showToast('¡El sorteo ha sido sellado! Cada quien puede girar su ruleta.', 'success');
-            } catch (err) {
-                console.error("Error al sortear:", err);
-                showToast('Ocurrió un error al generar el sorteo.', 'error');
-            }
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = 0; i < n; i++) {
+        const start = rotationRad + i * sliceAngle;
+        const end = start + sliceAngle;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, start, end);
+        ctx.closePath();
+        ctx.fillStyle = palette[i % palette.length];
+        ctx.fill();
+
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = 'rgba(196, 167, 231, 0.28)';
+        ctx.stroke();
+
+        // Texto del participante
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + sliceAngle / 2);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#f3eef8';
+        ctx.font = '600 13px Cinzel, serif';
+        const label = items[i].name.length > 14 ? items[i].name.slice(0, 13) + '…' : items[i].name;
+        ctx.fillText(label, radius - 22, 5);
+        ctx.restore();
+      }
+    }
+
+    function verifyAndSpin() {
+      if (isSpinning) return;
+
+      const userId = document.getElementById('selectUser').value;
+      const enteredPin = document.getElementById('verifyPinInput').value.trim();
+      const errEl = document.getElementById('pinErrorMsg');
+      const revealCard = document.getElementById('revealCard');
+
+      errEl.classList.add('hidden');
+      revealCard.classList.add('hidden');
+
+      if (!userId) {
+        errEl.textContent = 'Selecciona tu nombre en la lista primero.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const giver = state.participants.find(p => p.id === userId);
+      if (!giver || giver.pin !== enteredPin) {
+        errEl.textContent = 'PIN incorrecto. Verifica tus 4 dígitos.';
+        errEl.classList.remove('hidden');
+        playTone(180, 0.15);
+        return;
+      }
+
+      const targetIndex = state.participants.findIndex(p => p.id === giver.targetId);
+      if (targetIndex === -1) return;
+      const targetPerson = state.participants[targetIndex];
+
+      // Calcular ángulo exacto para que el centro de targetIndex quede arriba (-PI/2)
+      const n = state.participants.length;
+      const sliceAngle = (2 * Math.PI) / n;
+      const targetCenterAngle = targetIndex * sliceAngle + sliceAngle / 2;
+      const pointerAngle = -Math.PI / 2;
+
+      const extraSpins = 6 * 2 * Math.PI;
+      const normalizedCurrent = ((currentWheelAngle % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+      let delta = (pointerAngle - targetCenterAngle - normalizedCurrent) % (2 * Math.PI);
+      if (delta < 0) delta += 2 * Math.PI;
+
+      const startAngle = currentWheelAngle;
+      const totalRotation = extraSpins + delta;
+      const duration = 4200;
+      const startTime = performance.now();
+
+      isSpinning = true;
+      document.getElementById('btnSpinWheel').disabled = true;
+      let lastTickSlice = -1;
+
+      function animate(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        // Ease-out quintic
+        const ease = 1 - Math.pow(1 - progress, 5);
+        currentWheelAngle = startAngle + totalRotation * ease;
+        drawWheelCanvas(currentWheelAngle);
+
+        const currentSlice = Math.floor((((currentWheelAngle % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) / sliceAngle);
+        if (currentSlice !== lastTickSlice) {
+          lastTickSlice = currentSlice;
+          playTone(320 + progress * 240, 0.025);
         }
 
-        // ==========================================
-        // 8. RENDERIZADO DE ESTADOS Y RULETA EN CANVAS
-        // ==========================================
-        function renderRoomState() {
-            if (!currentRoomData) return;
-
-            const regPanel = document.getElementById('registration-panel');
-            const startContainer = document.getElementById('start-draw-container');
-            const waitingState = document.getElementById('wheel-waiting-state');
-            const activeState = document.getElementById('wheel-active-state');
-
-            if (currentRoomData.status === 'open') {
-                regPanel.classList.remove('hidden');
-                startContainer.classList.remove('hidden');
-                waitingState.classList.remove('hidden');
-                activeState.classList.add('hidden');
-                drawPreviewWheel();
-            } else {
-                regPanel.classList.add('hidden');
-                startContainer.classList.add('hidden');
-                waitingState.classList.add('hidden');
-                activeState.classList.remove('hidden');
-                populateUserDropdown();
-                updateUnlockedWheelUI();
-            }
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          isSpinning = false;
+          document.getElementById('btnSpinWheel').disabled = false;
+          document.getElementById('revealedName').textContent = targetPerson.name;
+          document.getElementById('revealedWish').textContent = targetPerson.wish;
+          revealCard.classList.remove('hidden');
+          playWinChord();
         }
+      }
 
-        function populateUserDropdown() {
-            const select = document.getElementById('wheel-user-select');
-            const prevVal = select.value;
-            select.innerHTML = `<option value="">-- Elige tu nombre --</option>` + 
-                participantsList.map(p => `
-                    <option value="${p.id}">${escapeHTML(p.name)} ${p.hasSpun ? '✓' : ''}</option>
-                `).join('');
-            if (prevVal && participantsList.some(p => p.id === prevVal)) {
-                select.value = prevVal;
-            }
-        }
+      requestAnimationFrame(animate);
+    }
 
-        // Validar PIN para abrir la ruleta personal
-        document.getElementById('unlock-wheel-btn').addEventListener('click', () => {
-            const selectedId = document.getElementById('wheel-user-select').value;
-            const enteredPin = document.getElementById('wheel-user-pin').value.trim();
+    // =========================================================
+    // UTILIDADES: AUDIO, ENLACE Y LIMPIEZA
+    // =========================================================
+    let audioCtx = null;
 
-            if (!selectedId) {
-                showToast('Selecciona tu nombre de la lista primero.', 'error');
-                return;
-            }
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('btnSound').textContent = soundEnabled ? '🔊 Audio' : '🔇 Silencio';
+    }
 
-            const participant = participantsList.find(p => p.id === selectedId);
-            if (!participant) return;
+    function playTone(freq, duration) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
 
-            if (enteredPin !== participant.pin) {
-                showToast('PIN incorrecto. Intenta nuevamente.', 'error');
-                return;
-            }
+    function playWinChord() {
+      playTone(440, 0.25);
+      setTimeout(() => playTone(554.37, 0.25), 90);
+      setTimeout(() => playTone(659.25, 0.45), 180);
+    }
 
-            unlockedParticipantId = participant.id;
-            document.getElementById('wheel-user-pin').value = '';
-            currentWheelRotation = 0;
-            updateUnlockedWheelUI();
-            showToast(`Bienvenido, ${participant.name}. La ruleta es tuya.`, 'success');
-        });
+    function copyShareLink() {
+      updateUrlHash();
+      navigator.clipboard.writeText(window.location.href).then(() => {
+        showToast('Enlace del sorteo copiado al portapapeles.');
+      }).catch(() => {
+        showToast('Copia la dirección directamente desde la barra de tu navegador.');
+      });
+    }
 
-        document.getElementById('change-user-btn').addEventListener('click', () => {
-            if (isSpinning) return;
-            unlockedParticipantId = null;
-            updateUnlockedWheelUI();
-        });
+    function resetToHome() {
+      if (!confirm('¿Deseas cerrar esta sala y crear un nuevo intercambio desde cero?')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      history.replaceState(null, '', window.location.pathname);
+      state = { id: '', title: '', budget: '', date: '', status: 'lobby', participants: [] };
+      renderApp();
+    }
 
-        function updateUnlockedWheelUI() {
-            const verifyBox = document.getElementById('identity-verification-box');
-            const arena = document.getElementById('wheel-arena');
-            const resultCard = document.getElementById('result-reveal-card');
-            const spinBtn = document.getElementById('spin-wheel-btn');
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.add('hidden'), 3400);
+    }
 
-            if (!unlockedParticipantId) {
-                verifyBox.classList.remove('hidden');
-                arena.classList.add('hidden');
-                arena.classList.remove('flex');
-                return;
-            }
-
-            const me = participantsList.find(p => p.id === unlockedParticipantId);
-            if (!me) {
-                unlockedParticipantId = null;
-                return;
-            }
-
-            verifyBox.classList.add('hidden');
-            arena.classList.remove('hidden');
-            arena.classList.add('flex');
-            document.getElementById('current-spinner-name').textContent = me.name;
-
-            // Los candidatos visibles en la ruleta son todos menos el usuario actual
-            const candidates = participantsList.filter(p => p.id !== me.id);
-            drawRouletteWheel('roulette-canvas', candidates, currentWheelRotation);
-
-            if (me.hasSpun && !isSpinning) {
-                // Si ya giró anteriormente, mostrar directamente su resultado guardado
-                spinBtn.disabled = true;
-                spinBtn.innerHTML = `<i data-lucide="check" class="w-6 h-6"></i>`;
-                lucide.createIcons({ root: spinBtn });
-                showRevealedTarget(me.assignedToId);
-            } else if (!isSpinning) {
-                spinBtn.disabled = false;
-                spinBtn.innerHTML = `<span>GIRAR</span>`;
-                resultCard.classList.add('hidden');
-            }
-        }
-
-        function showRevealedTarget(targetId) {
-            const target = participantsList.find(p => p.id === targetId);
-            if (!target) return;
-
-            const resultCard = document.getElementById('result-reveal-card');
-            document.getElementById('revealed-target-name').textContent = target.name;
-            document.getElementById('revealed-target-wishlist').textContent = target.wishlist 
-                ? `"${target.wishlist}"` 
-                : '"Esta alma no dejó pistas; confía en tu intuición."';
-
-            resultCard.classList.remove('hidden');
-            lucide.createIcons({ root: resultCard });
-        }
-
-        // ==========================================
-        // 9. DIBUJO Y FÍSICA DE LA RULETA GÓTICA
-        // ==========================================
-        function drawPreviewWheel() {
-            const mockNames = participantsList.length >= 2 
-                ? participantsList 
-                : [{ name: 'Misterio' }, { name: 'Destino' }, { name: 'Sombra' }, { name: 'Carmesí' }, { name: 'Oráculo' }, { name: 'Pacto' }];
-            drawRouletteWheel('preview-wheel-canvas', mockNames, 0.3);
-        }
-
-        function drawRouletteWheel(canvasId, items, rotationRad) {
-            const canvas = document.getElementById(canvasId);
-            if (!canvas || items.length === 0) return;
-
-            // Ajustar resolución Retina / HiDPI
-            const rect = canvas.getBoundingClientRect();
-            const size = Math.max(rect.width || 320, 280);
-            const dpr = window.devicePixelRatio || 1;
-            canvas.width = size * dpr;
-            canvas.height = size * dpr;
-
-            const ctx = canvas.getContext('2d');
-            ctx.scale(dpr, dpr);
-
-            const cx = size / 2;
-            const cy = size / 2;
-            const radius = (size / 2) - 8;
-            const numSlices = items.length;
-            const arc = (2 * Math.PI) / numSlices;
-
-            ctx.clearRect(0, 0, size, size);
-
-            // Paleta gótica alternada: Negro Obsidiana, Rojo Sangre Oscuro, Gris Carbón
-            const sliceColors = ['#121217', '#6e0a14', '#1d1d26', '#4a060d'];
-
-            for (let i = 0; i < numSlices; i++) {
-                // El ángulo 0 en Canvas apunta a las 3 en punto (derecha).
-                // Nuestro puntero está arriba (las 12 en punto = -Math.PI / 2).
-                const startAngle = rotationRad + i * arc;
-                const endAngle = startAngle + arc;
-
-                ctx.beginPath();
-                ctx.moveTo(cx, cy);
-                ctx.arc(cx, cy, radius, startAngle, endAngle);
-                ctx.closePath();
-
-                ctx.fillStyle = sliceColors[i % sliceColors.length];
-                ctx.fill();
-
-                ctx.lineWidth = 1.5;
-                ctx.strokeStyle = 'rgba(243, 239, 230, 0.22)';
-                ctx.stroke();
-
-                // Dibujar el nombre radialmente
-                ctx.save();
-                ctx.translate(cx, cy);
-                ctx.rotate(startAngle + arc / 2);
-                ctx.textAlign = 'right';
-                ctx.fillStyle = '#f3efe6';
-
-                const fontSize = numSlices > 10 ? 11 : numSlices > 6 ? 13 : 15;
-                ctx.font = `600 ${fontSize}px "Cinzel", serif`;
-
-                const label = items[i].name.length > 14 ? items[i].name.slice(0, 13) + '…' : items[i].name;
-                ctx.fillText(label, radius - 22, fontSize / 3);
-                ctx.restore();
-            }
-
-            // Anillo exterior metálico/marfil
-            ctx.beginPath();
-            ctx.arc(cx, cy, radius, 0, 2 * Math.PI);
-            ctx.lineWidth = 4;
-            ctx.strokeStyle = '#b81424';
-            ctx.stroke();
-
-            ctx.beginPath();
-            ctx.arc(cx, cy, radius - 4, 0, 2 * Math.PI);
-            ctx.lineWidth = 1;
-            ctx.strokeStyle = 'rgba(243, 239, 230, 0.35)';
-            ctx.stroke();
-        }
-
-        // Acción de Girar la Ruleta hacia el objetivo asignado
-        document.getElementById('spin-wheel-btn').addEventListener('click', () => {
-            if (isSpinning || !unlockedParticipantId) return;
-
-            const me = participantsList.find(p => p.id === unlockedParticipantId);
-            if (!me || !me.assignedToId) return;
-
-            const candidates = participantsList.filter(p => p.id !== me.id);
-            const targetIndex = candidates.findIndex(c => c.id === me.assignedToId);
-
-            if (targetIndex === -1) {
-                showToast('Error al localizar tu asignación.', 'error');
-                return;
-            }
-
-            isSpinning = true;
-            const spinBtn = document.getElementById('spin-wheel-btn');
-            spinBtn.disabled = true;
-            SoundEngine.init();
-
-            const numSlices = candidates.length;
-            const arc = (2 * Math.PI) / numSlices;
-
-            // El puntero está arriba (-Math.PI / 2).
-            // Para que el centro de la rebanada `targetIndex` quede exactamente en -Math.PI / 2:
-            // rotation + (targetIndex + 0.5) * arc = -Math.PI / 2 (mod 2*PI)
-            const sliceCenterOffset = (targetIndex + 0.5) * arc;
-            // Añadimos una pequeña variación natural dentro de la misma rebanada (±20% del arco)
-            const jitter = (Math.random() - 0.5) * (arc * 0.4);
-            let targetBaseAngle = (-Math.PI / 2) - sliceCenterOffset + jitter;
-
-            // Normalizar para avanzar siempre hacia adelante con 6 a 8 vueltas completas
-            const fullSpins = (6 + Math.floor(Math.random() * 3)) * 2 * Math.PI;
-            const currentMod = currentWheelRotation % (2 * Math.PI);
-            let delta = (targetBaseAngle - currentMod) % (2 * Math.PI);
-            if (delta < 0) delta += 2 * Math.PI;
-
-            const startRotation = currentWheelRotation;
-            const finalRotation = startRotation + fullSpins + delta;
-
-            const duration = 5200; // 5.2 segundos de giro dramático
-            const startTime = performance.now();
-            let lastTickIndex = -1;
-
-            function animateWheel(now) {
-                const elapsed = now - startTime;
-                const progress = Math.min(elapsed / duration, 1);
-
-                // Curva easeOutQuint para desaceleración realista y suspenso final
-                const ease = 1 - Math.pow(1 - progress, 5);
-                currentWheelRotation = startRotation + (finalRotation - startRotation) * ease;
-
-                drawRouletteWheel('roulette-canvas', candidates, currentWheelRotation);
-
-                // Detectar cruce de pines para efecto de sonido tic-tac
-                const normalizedAngle = ((-Math.PI / 2 - currentWheelRotation) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
-                const currentSlice = Math.floor(normalizedAngle / arc);
-                if (currentSlice !== lastTickIndex) {
-                    lastTickIndex = currentSlice;
-                    SoundEngine.playTick();
-                }
-
-                if (progress < 1) {
-                    requestAnimationFrame(animateWheel);
-                } else {
-                    finishSpin(me);
-                }
-            }
-
-            requestAnimationFrame(animateWheel);
-        });
-
-        async function finishSpin(me) {
-            isSpinning = false;
-            SoundEngine.playRevealChord();
-
-            // Efecto visual de pétalos carmesí y marfil
-            if (typeof confetti === 'function') {
-                confetti({
-                    particleCount: 65,
-                    spread: 70,
-                    origin: { y: 0.6 },
-                    colors: ['#b81424', '#8b0e1a', '#f3efe6', '#2a2a35']
-                });
-            }
-
-            showRevealedTarget(me.assignedToId);
-
-            // Marcar en Firestore que este participante ya giró su ruleta
-            try {
-                const pRef = doc(db, 'artifacts', appId, 'public', 'data', `room_${currentRoomId}_participants`, me.id);
-                await updateDoc(pRef, {
-                    hasSpun: true,
-                    spunAt: Date.now()
-                });
-            } catch (err) {
-                console.error("Error actualizando estado de giro:", err);
-            }
-        }
-
-        // Control de sonido
-        document.getElementById('sound-toggle-btn').addEventListener('click', () => {
-            soundEnabled = !soundEnabled;
-            const icon = document.getElementById('sound-icon');
-            icon.setAttribute('data-lucide', soundEnabled ? 'volume-2' : 'volume-x');
-            lucide.createIcons({ root: document.getElementById('sound-toggle-btn') });
-            showToast(soundEnabled ? 'Efectos de sonido activados' : 'Sonido silenciado', 'info');
-        });
-
-        // Redibujar canvas al cambiar el tamaño de ventana
-        window.addEventListener('resize', () => {
-            if (!currentRoomData) return;
-            if (currentRoomData.status === 'open') {
-                drawPreviewWheel();
-            } else if (unlockedParticipantId) {
-                const candidates = participantsList.filter(p => p.id !== unlockedParticipantId);
-                drawRouletteWheel('roulette-canvas', candidates, currentWheelRotation);
-            }
-        });
-
-        // Arrancar aplicación
-        window.addEventListener('DOMContentLoaded', initApp);
-    </script>
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+  </script>
 </body>
 </html>
